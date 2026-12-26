@@ -1,0 +1,103 @@
+{
+  "student_id": "FA23-BCS-051",
+  "name": "MUHAMMAD AAYAN DAR",
+  "your_rules": {
+    "1_clean": "Remove every word that contains a digit (5g, covid19, 2026).",
+    "2_fingerprint": "Every run of 3 words in a row. Example: a b c d gives (a b c) and (b c d).",
+    "3_score": "1000 x common / (A + B - common), rounded down to a whole number",
+    "4_limit": "A pair is flagged if its score is 500 or more"
+  },
+  "your_failure_experiment": "During a job, change the image of the Deployment 'helper' to a tag that does not exist (for example :wrong). Watch what happens, then go back with 'kubectl rollout undo deployment/helper -n pdc'.",
+  "your_names": {
+    "master_node": "pdc-fa23-bcs-051-master",
+    "worker_node": "pdc-fa23-bcs-051-worker",
+    "docker_image": "<your Docker Hub user>/pdc-a3-fa23-bcs-051",
+    "github_repo": "pdc-a3-fa23-bcs-051"
+  },
+  "step_by_step": {
+    "seed": 1,
+    "reports": 60,
+    "pair": [30, 39],
+    "fingerprints_in_report_30": 139,
+    "fingerprints_in_report_39": 138,
+    "common": 97,
+    "score": 538
+  },
+  "examples": [
+    {
+      "seed": 1,
+      "reports": 60,
+      "result": {
+        "compared": 1770,
+        "flagged": 1,
+        "top": [
+          [30, 39, 538],
+          [24, 26, 369],
+          [3, 4, 323],
+          [4, 43, 315],
+          [10, 53, 183]
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "reports": 300,
+      "result": {
+        "compared": 44850,
+        "flagged": 3,
+        "top": [
+          [63, 65, 591],
+          [232, 282, 580],
+          [2, 79, 534],
+          [96, 102, 481],
+          [5, 8, 433]
+        ]
+      }
+    },
+    {
+      "seed": 3,
+      "reports": 600,
+      "result": {
+        "compared": 179700,
+        "flagged": 3,
+        "top": [
+          [4, 6, 738],
+          [107, 182, 546],
+          [15, 48, 507],
+          [53, 336, 488],
+          [3, 20, 486]
+        ]
+      }
+    },
+    {
+      "seed": 4,
+      "reports": 1500,
+      "result": {
+        "compared": 1124250,
+        "flagged": 17,
+        "top": [
+          [638, 655, 710],
+          [47, 1245, 678],
+          [953, 1384, 658],
+          [1109, 1423, 638],
+          [52, 71, 631]
+        ]
+      }
+    },
+    {
+      "seed": 5,
+      "reports": 3000,
+      "result": {
+        "compared": 4498500,
+        "flagged": 34,
+        "top": [
+          [286, 2077, 844],
+          [735, 2198, 722],
+          [1551, 1692, 717],
+          [3, 60, 703],
+          [2338, 2919, 675]
+        ]
+      }
+    }
+  ]
+}

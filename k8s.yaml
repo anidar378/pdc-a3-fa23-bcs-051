@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pdc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: coordinator-data
+  namespace: pdc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coordinator
+  namespace: pdc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coordinator
+  template:
+    metadata:
+      labels:
+        app: coordinator
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: pdc-fa23-bcs-051-master
+      containers:
+        - name: coordinator
+          image: aayan123456/pdc-a3-fa23-bcs-051:v1
+          command: ["python", "-u", "coordinator.py"]
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DB_PATH
+              value: /data/state.db
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /whoami
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /whoami
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: coordinator-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checker
+  namespace: pdc
+spec:
+  type: LoadBalancer
+  selector:
+    app: coordinator
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: helper
+  namespace: pdc
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: helper
+  template:
+    metadata:
+      labels:
+        app: helper
+    spec:
+      containers:
+        - name: helper
+          image: aayan123456/pdc-a3-fa23-bcs-051:v1
+          command: ["python", "-u", "helper.py"]
+          resources:
+            limits:
+              cpu: "500m"
+          env:
+            - name: COORDINATOR_URL
+              value: http://checker:8000
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
